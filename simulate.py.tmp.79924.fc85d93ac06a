@@ -1,0 +1,182 @@
+"""Paged KV cache simulator.
+
+Three experiments:
+
+1. Correctness — attention computed through scattered blocks + a block table
+   is numerically identical to attention over one contiguous tensor, and
+   copy-on-write keeps forked sequences isolated.
+2. Prefix sharing — N requests sharing a system prompt map the same physical
+   blocks instead of duplicating them.
+3. Fleet memory accounting — contiguous max-length reservation vs. paged
+   allocation under a fixed KV memory budget.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from pagedkv import BlockPool, ContiguousAllocator, PagedSequence, attend, attend_paged
+
+BLOCK_SIZE = 16
+HEAD_DIM = 8
+
+
+def check(label: str, ok: bool) -> None:
+    print(f"  [{'PASS' if ok else 'FAIL'}] {label}")
+    if not ok:
+        raise SystemExit(1)
+
+
+# ---------------------------------------------------------------------------
+def experiment_correctness(rng: np.random.Generator) -> None:
+    print("=" * 72)
+    print("1. Correctness: paged attention == contiguous attention")
+    print("=" * 72)
+    pool = BlockPool(num_blocks=64, block_size=BLOCK_SIZE, head_dim=HEAD_DIM)
+
+    n = 100  # deliberately not a multiple of BLOCK_SIZE (partial tail block)
+    K = rng.standard_normal((n, HEAD_DIM)).astype(np.float32)
+    V = rng.standard_normal((n, HEAD_DIM)).astype(np.float32)
+    q = rng.standard_normal(HEAD_DIM).astype(np.float32)
+
+    seq = PagedSequence(pool)
+    seq.append_many(K, V)
+
+    out_ref = attend(q, K, V)
+    out_paged = attend_paged(q, seq)
+    check("attention through block table matches contiguous reference",
+          np.allclose(out_ref, out_paged, atol=1e-6))
+    check(f"sequence of {n} tokens occupies ceil({n}/{BLOCK_SIZE}) = "
+          f"{seq.blocks_used} scattered blocks",
+          seq.blocks_used == math.ceil(n / BLOCK_SIZE))
+
+    # Copy-on-write isolation: fork mid-block, then diverge.
+    child = seq.fork()
+    extra_k = rng.standard_normal((5, HEAD_DIM)).astype(np.float32)
+    extra_v = rng.standard_normal((5, HEAD_DIM)).astype(np.float32)
+    seq.append_many(extra_k, extra_v)          # parent writes into shared tail
+    out_child = attend_paged(q, child)
+    check("copy-on-write: parent's writes do not corrupt the forked child",
+          np.allclose(out_child, out_ref, atol=1e-6))
+
+    child.free()
+    seq.free()
+    check("all blocks returned to the free list", pool.blocks_in_use == 0)
+    print()
+
+
+# ---------------------------------------------------------------------------
+def experiment_prefix_sharing() -> None:
+    print("=" * 72)
+    print("2. Prefix sharing: one system prompt, many requests")
+    print("=" * 72)
+    prompt_tokens = 512
+    completion_tokens = 64
+    n_requests = 8
+
+    pool = BlockPool(num_blocks=4096, block_size=BLOCK_SIZE, head_dim=HEAD_DIM)
+    rng = np.random.default_rng(0)
+
+    # Prefill the shared prompt once.
+    base = PagedSequence(pool)
+    base.append_many(
+        rng.standard_normal((prompt_tokens, HEAD_DIM)).astype(np.float32),
+        rng.standard_normal((prompt_tokens, HEAD_DIM)).astype(np.float32),
+    )
+
+    # Each request forks the prompt (zero copy) and decodes its own reply.
+    requests = []
+    for _ in range(n_requests):
+        seq = base.fork()
+        seq.append_many(
+            rng.standard_normal((completion_tokens, HEAD_DIM)).astype(np.float32),
+            rng.standard_normal((completion_tokens, HEAD_DIM)).astype(np.float32),
+        )
+        requests.append(seq)
+
+    shared_blocks = pool.blocks_in_use
+    naive_blocks = n_requests * math.ceil((prompt_tokens + completion_tokens) / BLOCK_SIZE)
+    print(f"  requests: {n_requests}, prompt: {prompt_tokens} tok, completion: {completion_tokens} tok")
+    print(f"  physical blocks with prefix sharing : {shared_blocks}")
+    print(f"  physical blocks with private copies : {naive_blocks}")
+    print(f"  memory saved                        : "
+          f"{100 * (1 - shared_blocks / naive_blocks):.1f}%")
+    print()
+
+
+# ---------------------------------------------------------------------------
+def experiment_fleet(rng: np.random.Generator) -> None:
+    print("=" * 72)
+    print("3. Fleet accounting: fixed KV budget, 100 incoming requests")
+    print("=" * 72)
+    budget_tokens = 64_000        # KV slots the GPU can hold
+    max_len = 2048                # worst-case length reserved by the baseline
+    prompt_tokens = 512           # shared system prompt
+    n_requests = 100
+
+    # Actual lengths: prompt + a completion that is usually far below max.
+    completions = np.clip(rng.lognormal(mean=5.0, sigma=0.6, size=n_requests), 16, max_len - prompt_tokens)
+    actual = (prompt_tokens + completions).astype(int)
+
+    # --- Baseline: contiguous max-length reservation -------------------
+    baseline = ContiguousAllocator(capacity_tokens=budget_tokens, max_len=max_len)
+    for length in actual:
+        baseline.admit(int(length))
+
+    # --- Paged, no sharing: pay block-rounded actual usage -------------
+    def blocks_for(tokens: int) -> int:
+        return math.ceil(tokens / BLOCK_SIZE)
+
+    paged_admitted, paged_tokens_used, paged_actual = 0, 0, 0
+    for length in actual:
+        need = blocks_for(int(length)) * BLOCK_SIZE
+        if paged_tokens_used + need <= budget_tokens:
+            paged_tokens_used += need
+            paged_actual += int(length)
+            paged_admitted += 1
+
+    # --- Paged + shared prompt blocks -----------------------------------
+    shared_admitted = 0
+    shared_tokens_used = blocks_for(prompt_tokens) * BLOCK_SIZE  # stored once
+    shared_actual = prompt_tokens
+    for length in actual:
+        completion = int(length) - prompt_tokens
+        need = blocks_for(completion) * BLOCK_SIZE
+        if shared_tokens_used + need <= budget_tokens:
+            shared_tokens_used += need
+            shared_actual += completion
+            shared_admitted += 1
+
+    rows = [
+        ("contiguous (reserve max_len)", baseline.admitted,
+         baseline.reserved, baseline.used, baseline.utilization),
+        ("paged (16-token blocks)", paged_admitted,
+         paged_tokens_used, paged_actual,
+         paged_actual / paged_tokens_used if paged_tokens_used else 0.0),
+        ("paged + shared prefix", shared_admitted,
+         shared_tokens_used, shared_actual,
+         shared_actual / shared_tokens_used if shared_tokens_used else 0.0),
+    ]
+    print(f"  budget: {budget_tokens} KV token slots | max_len: {max_len} | "
+          f"mean actual length: {actual.mean():.0f} tokens")
+    print()
+    header = f"  {'strategy':<30}{'admitted':>9}{'allocated':>11}{'written':>9}{'util':>7}"
+    print(header)
+    print("  " + "-" * (len(header) - 2))
+    for name, admitted, alloc, used, util in rows:
+        print(f"  {name:<30}{admitted:>9}{alloc:>11}{used:>9}{util:>6.0%}")
+    print()
+    print("  'util' = tokens actually written / tokens allocated.")
+    print("  Contiguous reservation strands most of its memory (internal")
+    print("  fragmentation), so it admits far fewer concurrent requests;")
+    print("  paging allocates on demand and wastes at most one partial block")
+    print("  per sequence, and prefix sharing removes duplicate prompts.")
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(42)
+    experiment_correctness(rng)
+    experiment_prefix_sharing()
+    experiment_fleet(rng)
