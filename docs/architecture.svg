@@ -1,43 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="626" height="659" viewBox="0 0 626 659" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="952" height="796" viewBox="0 0 952 796" role="img" aria-labelledby="title description">
   <title id="title">Eight sequences use 64 physical blocks with prefix sharing or 288 with independent copies.</title>
   <desc id="description">512 prompt tokens 16 tokens per block → 32 shared prefix blocks. 32 shared prefix blocks → Fork eight sequences. Fork eight sequences → Append 64 tokens per sequence 4 new blocks × 8 sequences. Append 64 tokens per sequence 4 new blocks × 8 sequences → 64 physical blocks 32 shared and 32 private. 512 prompt tokens 16 tokens per block → Private baseline 8 independent copies. Private baseline 8 independent copies → 288 physical blocks 8 × 36 blocks.</desc>
   <style>
-    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
-    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
-    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
-    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
-    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
-    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
-    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
-    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
-    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
-    @media(prefers-color-scheme:dark){
-      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
-      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
-    }
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f1f5fc; font-weight: 700; letter-spacing: -.3px; }
+    .hero { fill: currentColor; font-weight: 700; letter-spacing: -.6px; }
+    .detail { fill: #c0cfe2; font-weight: 400; letter-spacing: 0; }
+    .inverse { fill: #10213a; }
+    .label { fill: currentColor; font-weight: 600; letter-spacing: 0; }
+    .line,.glyph { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .return { stroke-dasharray: 8 8; }
+    .inverse.detail { fill: #213a5b; }
   </style>
-  <defs>
-    <g id="i-branch" class="glyph"><circle cx="12" cy="8" r="5"/><circle cx="12" cy="40" r="5"/><circle cx="36" cy="8" r="5"/><path d="M12 13v22m24-22c0 21-24 3-24 22"/></g>
-    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
-    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
-    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
-    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
-  </defs>
-  <rect x="1" y="1" width="624" height="657" rx="22" class="page"/>
-  <g transform="translate(26 26)">
-    <g class="gray"><path d="M247.08,76.33 C231.38,88.96 213.74,103.14 197.62,116.1" class="edge-bg"/><path d="M247.08,76.33 C231.38,88.96 213.74,103.14 197.62,116.1" class="edge"/><polygon class="arrow" points="200.1,118.73 189.82,122.37 195.58,113.11"/></g>
-    <g class="gray"><path d="M145.5,193.47 C145.5,205.36 145.5,218.97 145.5,231.79" class="edge-bg"/><path d="M145.5,193.47 C145.5,205.36 145.5,218.97 145.5,231.79" class="edge"/><polygon class="arrow" points="149.11,231.56 145.5,241.86 141.9,231.56"/></g>
-    <g class="gray"><path d="M145.5,314.3 C145.5,324.67 145.5,336.55 145.5,348.57" class="edge-bg"/><path d="M145.5,314.3 C145.5,324.67 145.5,336.55 145.5,348.57" class="edge"/><polygon class="arrow" points="149.11,348.41 145.5,358.71 141.9,348.41"/></g>
-    <g class="gray"><path d="M145.5,485.23 C145.5,495.39 145.5,505.85 145.5,515.75" class="edge-bg"/><path d="M145.5,485.23 C145.5,495.39 145.5,505.85 145.5,515.75" class="edge"/><polygon class="arrow" points="149.11,515.52 145.5,525.82 141.9,515.52"/></g>
-    <g class="gray"><path d="M340.24,76.33 C354.31,87.57 369.94,100.05 384.65,111.8" class="edge-bg"/><path d="M340.24,76.33 C354.31,87.57 369.94,100.05 384.65,111.8" class="edge"/><polygon class="arrow" points="386.8,108.91 392.6,118.15 382.3,114.54"/></g>
-    <g class="gray"><path d="M442.5,197.33 C442.5,206.97 442.5,217.51 442.5,227.72" class="edge-bg"/><path d="M442.5,197.33 C442.5,206.97 442.5,217.51 442.5,227.72" class="edge"/><polygon class="arrow" points="446.11,227.58 442.5,237.88 438.9,227.58"/></g>
-    <g class="ink"><rect class="node" x="171.5" y="0" width="244" height="76" rx="14"/><circle class="well" cx="202.5" cy="38" r="20"/><use xlink:href="#i-doc" transform="translate(189.3,24.8) scale(.55)"/><text x="314.5" y="32.5" class="main">512 prompt tokens</text><text x="314.5" y="55.5" class="sub">16 tokens per block</text></g>
-    <g class="green"><rect class="node" x="7" y="125.01" width="277" height="68" rx="14"/><circle class="well" cx="38" cy="159.01" r="20"/><use xlink:href="#i-db" transform="translate(24.8,145.81) scale(.55)"/><text x="166.5" y="165.01" class="main">32 shared prefix blocks</text></g>
-    <g class="blue"><rect class="node" x="16" y="246.01" width="259" height="68" rx="14"/><circle class="well" cx="47" cy="280.01" r="20"/><use xlink:href="#i-branch" transform="translate(33.8,266.81) scale(.55)"/><text x="166.5" y="286.01" class="main">Fork eight sequences</text></g>
-    <g class="green"><rect class="node" x="11" y="363.01" width="269" height="122" rx="14"/><circle class="well" cx="42" cy="424.01" r="20"/><use xlink:href="#i-db" transform="translate(28.8,410.81) scale(.55)"/><text x="166.5" y="395.51" class="main">Append 64 tokens per</text><text x="166.5" y="418.51" class="main">sequence</text><text x="166.5" y="441.51" class="sub">4 new blocks × 8</text><text x="166.5" y="464.51" class="sub">sequences</text></g>
-    <g class="green"><rect class="node" x="0" y="530.01" width="291" height="76" rx="14"/><circle class="well" cx="31" cy="568.01" r="20"/><use xlink:href="#i-check" transform="translate(17.8,554.81) scale(.55)"/><text x="166.5" y="562.51" class="main">64 physical blocks</text><text x="166.5" y="585.51" class="sub">32 shared and 32 private</text></g>
-    <g class="violet"><rect class="node" x="311" y="121.01" width="263" height="76" rx="14"/><circle class="well" cx="342" cy="159.01" r="20"/><use xlink:href="#i-scale" transform="translate(328.8,145.81) scale(.55)"/><text x="463.5" y="153.51" class="main">Private baseline</text><text x="463.5" y="176.51" class="sub">8 independent copies</text></g>
-    <g class="green"><rect class="node" x="320.5" y="242.01" width="244" height="76" rx="14"/><circle class="well" cx="351.5" cy="280.01" r="20"/><use xlink:href="#i-check" transform="translate(338.3,266.81) scale(.55)"/><text x="463.5" y="274.51" class="main">288 physical blocks</text><text x="463.5" y="297.51" class="sub">8 × 36 blocks</text></g>
+  <rect x="1" y="1" width="950" height="794" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+    <g transform="translate(31 29)">
+  <g color="#57e0cb"><path d="M383.1,83.2V90.88Q383.1,104.88 369.1,104.88H320.41Q306.41,104.88 306.41,118.88V126.55" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M383.1,83.2V90.88Q383.1,104.88 369.1,104.88H320.41Q306.41,104.88 306.41,118.88V126.55"/><polygon points="300.01,125.05 306.41,137.05 312.81,125.05" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M225.6,210.88 C225.6,223.84 225.6,238.68 225.6,252.65" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M225.6,210.88 C225.6,223.84 225.6,238.68 225.6,252.65"/><polygon points="231.2,252.4 225.6,263.63 220.02,252.4" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M225.6,418.59 C225.6,429.89 225.6,442.84 225.6,455.94" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M225.6,418.59 C225.6,429.89 225.6,442.84 225.6,455.94"/><polygon points="231.2,455.77 225.6,466.99 220.02,455.77" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M225.6,604.9 C225.6,615.98 225.6,627.38 225.6,638.17" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M225.6,604.9 C225.6,615.98 225.6,627.38 225.6,638.17"/><polygon points="231.2,637.92 225.6,649.14 220.02,637.92" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M527.55,83.2V88.53Q527.55,102.53 541.55,102.53H582.41Q596.41,102.53 596.41,116.53V121.86" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M527.55,83.2V88.53Q527.55,102.53 541.55,102.53H582.41Q596.41,102.53 596.41,116.53V121.86"/><polygon points="590.01,120.36 596.41,132.36 602.81,120.36" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M686.11,215.09 C686.11,225.6 686.11,237.09 686.11,248.21" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M686.11,215.09 C686.11,225.6 686.11,237.09 686.11,248.21"/><polygon points="691.7,248.06 686.11,259.29 680.52,248.06" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#dae8fa"><rect x="265.91" y="0" width="378.33" height="82.84" rx="41.42" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><text x="455.08" y="36.76" class="inverse" font-size="23">512 prompt tokens</text><text x="455.08" y="61.77" class="inverse detail" font-size="20">16 tokens per block</text></g>
+  <g color="#57e0cb"><rect x="10.85" y="136.26" width="429.49" height="74.12" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="225.6" y="180.58" class="main" font-size="22">32 shared prefix blocks</text></g>
+  <g color="#57e0cb"><text x="225.6" y="310.29" class="hero" font-size="26">Fork eight sequences</text><g transform="translate(114.6 338.27) scale(0.9250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40H80C118 40 120 12 152 12H188M81 40C118 40 120 68 152 68H188" stroke-width="4"/><path d="M80 40H188" stroke-dasharray="4 5"/><circle cx="81" cy="40" r="10" fill="#101b2a"/><circle cx="81" cy="40" r="5" fill="currentColor" stroke="none"/><rect x="188" y="5" width="38" height="14" rx="6" fill="currentColor" fill-opacity=".1"/><rect x="188" y="33" width="38" height="14" rx="6" fill="currentColor" fill-opacity=".1"/><rect x="188" y="61" width="38" height="14" rx="6" fill="currentColor" fill-opacity=".1"/></g></g></g>
+  <g color="#57e0cb"><rect x="17.06" y="471.68" width="417.09" height="132.98" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="225.6" y="533.68" class="main" font-size="22">Append 64 tokens per sequence</text><text x="225.6" y="557.69" class="detail" font-size="19">4 new blocks × 8 sequences</text></g>
+  <g color="#dae8fa"><rect x="0" y="653.71" width="451.2" height="82.84" rx="41.42" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><text x="225.6" y="690.47" class="inverse" font-size="23">64 physical blocks</text><text x="225.6" y="715.48" class="inverse detail" font-size="20">32 shared and 32 private</text></g>
+  <g color="#8eb5ff"><rect x="482.21" y="131.9" width="407.79" height="82.84" rx="15" fill="#192e50" stroke="#466a9d" stroke-width="1.7"/><text x="686.11" y="168.83" class="main" font-size="22">Private baseline</text><text x="686.11" y="192.84" class="detail" font-size="19">8 independent copies</text></g>
+  <g color="#8eb5ff"><text x="686.11" y="296.54" class="hero" font-size="26">288 physical blocks</text><text x="686.11" y="324.55" class="detail" font-size="23">8 × 36 blocks</text><g transform="translate(575.11 342.63) scale(0.9250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40H228" stroke-opacity=".45"/><circle cx="34" cy="40" r="18" fill="#101b2a"/><path d="M26 40l6 6 11-13" stroke-width="3"/><circle cx="120" cy="40" r="18" fill="#101b2a"/><path d="M112 40l6 6 11-13" stroke-width="3"/><circle cx="206" cy="40" r="18" fill="#101b2a"/><path d="M198 40l6 6 11-13" stroke-width="3"/></g></g></g>
   </g>
 </svg>
